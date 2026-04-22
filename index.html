@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Net Force Simulator</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .arrow-right { width: 0; height: 0; border-top: 20px solid transparent; border-bottom: 20px solid transparent; border-left: 30px solid #3b82f6; }
+        .arrow-left { width: 0; height: 0; border-top: 20px solid transparent; border-bottom: 20px solid transparent; border-right: 30px solid #ef4444; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        function ForceSimulator() {
+            const [drivingForce, setDrivingForce] = useState(500);
+            const [resistiveForce, setResistiveForce] = useState(500);
+
+            const netForce = drivingForce - resistiveForce;
+            
+            let motionState = "Stationary / Constant Velocity";
+            let motionColor = "text-slate-600";
+            let bgColor = "bg-slate-100";
+            
+            if (netForce > 0) {
+                motionState = "Accelerating Forward";
+                motionColor = "text-blue-700";
+                bgColor = "bg-blue-100";
+            } else if (netForce < 0) {
+                motionState = "Decelerating (Slowing Down)";
+                motionColor = "text-red-700";
+                bgColor = "bg-red-100";
+            }
+
+            return (
+                <div className="max-w-4xl mx-auto p-8 mt-10 bg-white rounded-2xl shadow-xl border border-slate-200">
+                    <h1 className="text-3xl font-bold text-slate-800 mb-2">Free Body Diagram Simulator</h1>
+                    <p className="text-slate-500 mb-8">Adjust the sliders to see how unbalanced forces change the state of motion.</p>
+
+                    {/* Visualizer Area */}
+                    <div className="relative h-64 bg-slate-50 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center mb-12 overflow-hidden">
+                        
+                        {/* Resistive Force Arrow (Left) */}
+                        <div className="absolute left-1/2 -translate-x-1/2 flex items-center pr-24 transition-all duration-300" style={{ transform: `translateX(-${50 + (resistiveForce/10)}px)` }}>
+                            <div className="bg-red-500 h-4 transition-all duration-300" style={{ width: `${resistiveForce / 3}px` }}></div>
+                            <div className="arrow-left border-r-red-500"></div>
+                        </div>
+
+                        {/* The Object (Athlete/Runner) */}
+                        <div className="w-24 h-24 bg-slate-800 rounded-lg shadow-lg flex items-center justify-center z-10 relative">
+                            <span className="text-white font-bold text-xl">Mass</span>
+                        </div>
+
+                        {/* Driving Force Arrow (Right) */}
+                        <div className="absolute left-1/2 -translate-x-1/2 flex items-center pl-24 transition-all duration-300" style={{ transform: `translateX(${50 + (drivingForce/10)}px)` }}>
+                            <div className="arrow-right border-l-blue-500"></div>
+                            <div className="bg-blue-500 h-4 transition-all duration-300" style={{ width: `${drivingForce / 3}px` }}></div>
+                        </div>
+                    </div>
+
+                    {/* Controls */}
+                    <div className="grid md:grid-cols-2 gap-12 mb-8">
+                        {/* Driving Force Slider */}
+                        <div className="bg-blue-50 p-6 rounded-xl border border-blue-100">
+                            <label className="flex justify-between font-bold text-blue-900 mb-4">
+                                <span>Driving Force (Motion)</span>
+                                <span>{drivingForce} N</span>
+                            </label>
+                            <input 
+                                type="range" min="0" max="1000" step="10"
+                                value={drivingForce}
+                                onChange={(e) => setDrivingForce(parseInt(e.target.value))}
+                                className="w-full accent-blue-600"
+                            />
+                            <p className="text-sm text-blue-700 mt-2">Internal muscular force pushing against the floor.</p>
+                        </div>
+
+                        {/* Resistive Force Slider */}
+                        <div className="bg-red-50 p-6 rounded-xl border border-red-100">
+                            <label className="flex justify-between font-bold text-red-900 mb-4">
+                                <span>Resistive Force (Friction/Air)</span>
+                                <span>{resistiveForce} N</span>
+                            </label>
+                            <input 
+                                type="range" min="0" max="1000" step="10"
+                                value={resistiveForce}
+                                onChange={(e) => setResistiveForce(parseInt(e.target.value))}
+                                className="w-full accent-red-600"
+                            />
+                            <p className="text-sm text-red-700 mt-2">External forces opposing the direction of motion.</p>
+                        </div>
+                    </div>
+
+                    {/* Results Panel */}
+                    <div className={`p-6 rounded-xl text-center transition-colors duration-300 ${bgColor}`}>
+                        <h2 className="text-lg font-bold text-slate-600 mb-2">Net Force Calculation ($F = ma$)</h2>
+                        <div className="text-4xl font-black mb-2">
+                            {netForce > 0 ? '+' : ''}{netForce} N
+                        </div>
+                        <h3 className={`text-2xl font-bold ${motionColor}`}>{motionState}</h3>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<ForceSimulator />);
+    </script>
+</body>
+</html>
